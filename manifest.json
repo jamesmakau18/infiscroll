@@ -1,0 +1,54 @@
+{
+    "manifest_version": 3,
+    "name": "InfiScroll",
+    "version": "2.0",
+    "description": "Automatically scrolls YouTube Shorts, TikTok, and Instagram after a set number of loops.",
+    "browser_specific_settings": {
+        "gecko": {
+            "id": "infiscroll@yourdomain.com",
+            "strict_min_version": "109.0"
+        }
+    },
+    "permissions": [
+        "storage",
+        "scripting",
+        "activeTab"
+    ],
+    "host_permissions": [
+        "*://*.youtube.com/*",
+        "*://*.tiktok.com/*",
+        "*://*.instagram.com/*",
+        "*://*.facebook.com/*"
+    ],
+    "action": {
+        "default_popup": "popup.html",
+        "default_title": "InfiScroll",
+        "default_icon": {
+            "16": "icons/icon16.png",
+            "32": "icons/icon32.png",
+            "48": "icons/icon48.png",
+            "128": "icons/icon128.png"
+        }
+    },
+    "icons": {
+        "16": "icons/icon16.png",
+        "32": "icons/icon32.png",
+        "48": "icons/icon48.png",
+        "128": "icons/icon128.png"
+    },
+    "content_scripts": [
+        {
+            "matches": [
+                "*://*.youtube.com/shorts/*",
+                "*://*.tiktok.com/*",
+                "*://*.instagram.com/reels/*",
+                "*://*.instagram.com/reel/*",
+                "*://*.facebook.com/reel/*",
+                "*://*.facebook.com/reels/*"
+            ],
+            "js": [
+                "content.js"
+            ]
+        }
+    ]
+}

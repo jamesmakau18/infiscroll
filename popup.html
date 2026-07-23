@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InfiScroll Settings</title>
+    <style>
+        body {
+            width: 300px;
+            margin: 0;
+            padding: 16px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f9f9f9;
+            color: #333;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        header h2 {
+            margin: 0;
+            font-size: 20px;
+            color: #cc0000;
+        }
+
+        header img {
+            width: 24px;
+            height: 24px;
+        }
+
+        .card {
+            background: white;
+            padding: 16px;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            margin-bottom: 12px;
+        }
+
+        .section-title {
+            font-size: 12px;
+            text-transform: uppercase;
+            color: #888;
+            margin-bottom: 12px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            font-size: 13px;
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .row label {
+            margin-bottom: 0;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+        }
+
+        input[type="number"]:focus {
+            border-color: #cc0000;
+            outline: none;
+        }
+
+        /* Toggle Switch */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 36px;
+            height: 20px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 2px;
+            bottom: 2px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked+.slider {
+            background-color: #cc0000;
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(16px);
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #ff0000 0%, #cc0000 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+            margin-top: 8px;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        #status {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 12px;
+            min-height: 18px;
+            color: #28a745;
+            font-weight: 500;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        #status.show {
+            opacity: 1;
+        }
+
+        .hint {
+            font-size: 11px;
+            color: #999;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <img src="icons/icon32.png" alt="Icon">
+        <h2>InfiScroll</h2>
+    </header>
+
+    <div class="card">
+        <div class="section-title">General</div>
+        <div class="row">
+            <label for="extensionEnabled">Enable Auto Scroll</label>
+            <label class="switch">
+                <input type="checkbox" id="extensionEnabled" checked>
+                <span class="slider"></span>
+            </label>
+        </div>
+        <div class="form-group">
+            <label for="loopCount">Loops before scrolling</label>
+            <input type="number" id="loopCount" min="1" max="100" value="1">
+        </div>
+        <div class="form-group">
+            <label for="scrollDelay">Scroll Delay (seconds)</label>
+            <input type="number" id="scrollDelay" min="0" max="10" step="0.5" value="0">
+        </div>
+        <div class="row">
+            <label for="humanized">Humanized Timing (Random)</label>
+            <label class="switch">
+                <input type="checkbox" id="humanized">
+                <span class="slider"></span>
+            </label>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="section-title">Smart Features</div>
+        <div class="row">
+            <label for="smartPause">Pause if comments open</label>
+            <label class="switch">
+                <input type="checkbox" id="smartPause" checked>
+                <span class="slider"></span>
+            </label>
+        </div>
+        <div class="row">
+            <label for="adSkip">Smart Ad Skip</label>
+            <label class="switch">
+                <input type="checkbox" id="adSkip" checked>
+                <span class="slider"></span>
+            </label>
+        </div>
+        <div class="row">
+            <label for="cleanMode">Clean Mode (Hide UI)</label>
+            <label class="switch">
+                <input type="checkbox" id="cleanMode">
+                <span class="slider"></span>
+            </label>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="section-title">Focus</div>
+        <div class="form-group">
+            <label for="sessionLimit">Session Limit (videos)</label>
+            <input type="number" id="sessionLimit" min="0" placeholder="0 = Unlimited">
+            <div class="hint">Stops scrolling after X videos. 0 to disable.</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="section-title">Statistics</div>
+        <div class="row">
+            <label>Total Scrolled</label>
+            <span id="totalScrolledValue" style="font-weight: bold; color: #cc0000;">0</span>
+        </div>
+    </div>
+
+    <button id="saveBtn">Save Settings</button>
+    <div id="status">Saved!</div>
+
+    <div style="text-align: center; margin-top: 15px; font-size: 12px;">
+        <a href="https://ko-fi.com/jamesmax118" target="_blank"
+            style="color: #cc0000; text-decoration: none; font-weight: bold;">☕ Buy me a coffee</a>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+
+</html>
