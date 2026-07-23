@@ -16,9 +16,13 @@
     ],
     "host_permissions": [
         "*://*.youtube.com/*",
+        "*://youtube.com/*",
         "*://*.tiktok.com/*",
+        "*://tiktok.com/*",
         "*://*.instagram.com/*",
-        "*://*.facebook.com/*"
+        "*://instagram.com/*",
+        "*://*.facebook.com/*",
+        "*://facebook.com/*"
     ],
     "action": {
         "default_popup": "popup.html",
@@ -40,11 +44,17 @@
         {
             "matches": [
                 "*://*.youtube.com/shorts/*",
+                "*://youtube.com/shorts/*",
                 "*://*.tiktok.com/*",
+                "*://tiktok.com/*",
                 "*://*.instagram.com/reels/*",
+                "*://instagram.com/reels/*",
                 "*://*.instagram.com/reel/*",
+                "*://instagram.com/reel/*",
                 "*://*.facebook.com/reel/*",
-                "*://*.facebook.com/reels/*"
+                "*://facebook.com/reel/*",
+                "*://*.facebook.com/reels/*",
+                "*://facebook.com/reels/*"
             ],
             "js": [
                 "content.js"
