@@ -1,4 +1,4 @@
-// MindfulScroll Content Script
+// InfiScroll Content Script
 let state = {
     enabled: true,
     loopTarget: 1,
@@ -6,7 +6,7 @@ let state = {
     scrollDelay: 0,
     smartPause: true,
     cleanMode: false,
-    sessionLimit: 15,
+    sessionLimit: 0,
     sessionCount: 0,
     adSkip: true,
     humanized: false,
@@ -36,16 +36,44 @@ const getPlatform = () => {
 
 const currentPlatform = getPlatform();
 
+// Clean Mode Styles
+const cleanModeStyle = document.createElement('style');
+cleanModeStyle.textContent = `
+    ytd-reel-video-renderer[is-active] .ytd-shorts-player-controls, 
+    ytd-reel-video-renderer[is-active] .ytd-reel-player-header-renderer,
+    ytd-reel-video-renderer[is-active] #overlay { 
+        transition: opacity 0.3s;
+        opacity: 0 !important; 
+        pointer-events: none !important;
+    }
+`;
+cleanModeStyle.id = 'infiscroll-clean-mode';
+
+const applyCleanMode = () => {
+    if (state.cleanMode) {
+        if (!document.getElementById('infiscroll-clean-mode')) {
+            document.head.appendChild(cleanModeStyle);
+        }
+    } else {
+        const el = document.getElementById('infiscroll-clean-mode');
+        if (el) el.remove();
+    }
+}
+
 // Load settings
 const loadSettings = () => {
-    chrome.storage.local.get(['extensionEnabled', 'loopsBeforeScroll', 'scrollDelay', 'smartPause', 'cleanMode', 'sessionLimit', 'totalScrolled'], (result) => {
+    chrome.storage.local.get(['extensionEnabled', 'loopsBeforeScroll', 'scrollDelay', 'smartPause', 'cleanMode', 'sessionLimit', 'totalScrolled', 'adSkip', 'humanized'], (result) => {
         state.enabled = result.extensionEnabled !== false;
         state.loopTarget = result.loopsBeforeScroll || 1;
         state.scrollDelay = result.scrollDelay || 0;
         state.smartPause = result.smartPause !== false;
         state.cleanMode = result.cleanMode || false;
-        state.sessionLimit = result.sessionLimit !== undefined ? result.sessionLimit : 15;
+        state.sessionLimit = result.sessionLimit || 0;
         state.totalScrolled = result.totalScrolled || 0;
+        state.adSkip = result.adSkip !== false;
+        state.humanized = result.humanized || false;
+        
+        applyCleanMode();
     });
 };
 
@@ -61,6 +89,12 @@ chrome.storage.onChanged.addListener((changes) => {
         state.sessionCount = 0; // reset on change
     }
     if (changes.totalScrolled) state.totalScrolled = changes.totalScrolled.newValue;
+    if (changes.adSkip) state.adSkip = changes.adSkip.newValue;
+    if (changes.humanized) state.humanized = changes.humanized.newValue;
+    if (changes.cleanMode) {
+        state.cleanMode = changes.cleanMode.newValue;
+        applyCleanMode();
+    }
 });
 
 const getActiveVideo = () => {
@@ -80,10 +114,10 @@ const getActiveVideo = () => {
 };
 
 const showWellbeingBreak = () => {
-    let overlay = document.getElementById('mindful-scroll-break');
+    let overlay = document.getElementById('infiscroll-break');
     if (!overlay) {
         overlay = document.createElement('div');
-        overlay.id = 'mindful-scroll-break';
+        overlay.id = 'infiscroll-break';
         overlay.style.cssText = `
             position: fixed;
             top: 0; left: 0; width: 100vw; height: 100vh;
@@ -125,7 +159,16 @@ const showWellbeingBreak = () => {
     });
 };
 
+let lastScrollTime = 0;
+
 const performScroll = () => {
+    const now = Date.now();
+    if (now - lastScrollTime < 1000) {
+        // Prevent double scrolling within 1 second (e.g. if 'ended' and 'timeupdate' both fire)
+        return; 
+    }
+    lastScrollTime = now;
+
     let nextButton = null;
 
     if (currentPlatform === Platforms.YOUTUBE) {
@@ -195,9 +238,54 @@ const onLoopDetected = () => {
     }
 };
 
+const checkForAd = () => {
+    if (!state.adSkip) return false;
+
+    if (currentPlatform === Platforms.YOUTUBE) {
+        let activeRenderer = document.querySelector('ytd-reel-video-renderer[is-active]') || document.querySelector('ytd-reel-video-renderer[aria-hidden="false"]');
+        if (!activeRenderer) return false;
+
+        const isAd = activeRenderer.querySelector('.ytd-ad-slot-renderer') ||
+            activeRenderer.querySelector('.ad-showing') ||
+            activeRenderer.querySelector('ytd-ad-badge-renderer') ||
+            (activeRenderer.querySelector('ytd-badge-supported-renderer') && activeRenderer.querySelector('ytd-badge-supported-renderer').textContent.includes('Sponsored')) ||
+            activeRenderer.querySelector('[aria-label="Sponsored"]');
+
+        return !!isAd;
+    } else if (currentPlatform === Platforms.TIKTOK) {
+        const adBadge = document.querySelector('[data-e2e="ad-badge"]');
+        return !!adBadge;
+    } else if (currentPlatform === Platforms.FACEBOOK || currentPlatform === Platforms.INSTAGRAM) {
+        // FB and IG obfuscate classes, so we look for "Sponsored" text or aria-labels near the active video
+        const activeVideo = getActiveVideo();
+        if (activeVideo) {
+            // Find a reasonable container (article for IG, or a few levels up for FB)
+            const container = activeVideo.closest('article') || activeVideo.closest('[data-pagelet="Reels"]') || activeVideo.parentElement.parentElement.parentElement;
+            if (container) {
+                // Check for "Sponsored" anywhere in the text or as an aria-label
+                const hasSponsoredText = container.textContent && container.textContent.includes('Sponsored');
+                const hasSponsoredAria = !!container.querySelector('[aria-label="Sponsored"]');
+                return hasSponsoredText || hasSponsoredAria;
+            }
+        }
+    }
+    
+    return false;
+};
+
 const checkLoop = (e) => {
     const v = e.target;
     if (v.paused) return;
+
+    // Continuous Ad Check
+    if (checkForAd()) {
+        if (!state.isSkippingAd) {
+            console.log("InfiScroll: Ad detected mid-playback, skipping...");
+            state.isSkippingAd = true;
+            performScroll();
+        }
+        return;
+    }
 
     const timeLeft = v.duration - v.currentTime;
     const NEAR_END_THRESHOLD = 0.5;
@@ -225,9 +313,17 @@ const setupVideoListener = (video) => {
     currentVideo = video;
     state.currentLoops = 0;
     wasNearEnd = false;
+    state.isSkippingAd = false; // Reset lock for new video
 
     video.addEventListener('timeupdate', checkLoop);
     video.addEventListener('ended', onLoopDetected);
+
+    // Immediate Ad Check on video load
+    if (checkForAd()) {
+        console.log("InfiScroll: Ad detected on load, skipping...");
+        state.isSkippingAd = true;
+        setTimeout(performScroll, 500); // Skip faster if it's an ad
+    }
 };
 
 // Initial check & polling fallback
@@ -251,10 +347,10 @@ document.addEventListener('keydown', (e) => {
 });
 
 const showToast = (message) => {
-    let toast = document.getElementById('mindfulscroll-toast');
+    let toast = document.getElementById('infiscroll-toast');
     if (!toast) {
         toast = document.createElement('div');
-        toast.id = 'mindfulscroll-toast';
+        toast.id = 'infiscroll-toast';
         toast.style.cssText = `
             position: fixed; top: 20px; right: 20px;
             background: rgba(204, 0, 0, 0.9);
