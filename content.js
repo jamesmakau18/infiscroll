@@ -134,7 +134,7 @@ const showWellbeingBreak = () => {
         title.style.fontSize = "32px";
         
         const subtitle = document.createElement('p');
-        subtitle.textContent = "Take a mindful breath. You've watched your limit for this session.";
+        subtitle.textContent = "Take a quick break. You've watched your limit for this session.";
         subtitle.style.fontSize = "18px";
         
         const btn = document.createElement('button');
